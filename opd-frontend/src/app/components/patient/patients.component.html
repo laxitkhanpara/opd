@@ -1,0 +1,104 @@
+<div class="page-header">
+  <h4 class="mb-0">👤 Patient Registration</h4>
+</div>
+
+<!-- Alerts -->
+<div *ngIf="successMsg" class="alert alert-success">{{ successMsg }}</div>
+<div *ngIf="errorMsg"   class="alert alert-danger">{{ errorMsg }}</div>
+
+<div class="row">
+
+  <!-- Registration Form -->
+  <div class="col-md-4">
+    <div class="card p-3">
+      <h6 class="mb-3 text-muted">{{ editMode ? 'Edit Patient' : 'Register New Patient' }}</h6>
+      <form #f="ngForm" (ngSubmit)="onSubmit(f)">
+
+        <div class="mb-2">
+          <label class="form-label">Name *</label>
+          <input name="name" [(ngModel)]="form.name" required
+                 class="form-control form-control-sm" placeholder="Full name">
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label">Gender *</label>
+          <select name="gender" [(ngModel)]="form.gender" required class="form-select form-select-sm">
+            <option value="">Select</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label">Age *</label>
+          <input name="age" [(ngModel)]="form.age" required type="number" min="1"
+                 class="form-control form-control-sm" placeholder="Age">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Phone *</label>
+          <input name="phoneNumber" [(ngModel)]="form.phoneNumber" required
+                 pattern="^[0-9]{10}$" class="form-control form-control-sm" placeholder="10-digit number">
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary btn-sm flex-grow-1"
+                  [disabled]="f.invalid">
+            {{ editMode ? 'Update Patient' : 'Register Patient' }}
+          </button>
+          <button *ngIf="editMode" type="button" class="btn btn-outline-secondary btn-sm"
+                  (click)="cancelEdit(f)">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Patient List -->
+  <div class="col-md-8">
+    <div class="card p-3">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="mb-0 text-muted">All Patients</h6>
+        <!-- Search -->
+        <div class="input-group" style="max-width: 280px;">
+          <input type="text" class="form-control form-control-sm"
+                 [(ngModel)]="searchTerm" placeholder="Search name or phone"
+                 (keyup.enter)="onSearch()">
+          <button class="btn btn-outline-secondary btn-sm" (click)="onSearch()">Search</button>
+          <button class="btn btn-outline-secondary btn-sm" (click)="searchTerm=''; loadPatients()">✕</button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+          <thead>
+            <tr>
+              <th>#</th><th>Name</th><th>Gender</th><th>Age</th><th>Phone</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of patients; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td>{{ p.name }}</td>
+              <td>{{ p.gender }}</td>
+              <td>{{ p.age }}</td>
+              <td>{{ p.phoneNumber }}</td>
+              <td>
+                <div class="d-flex gap-1">
+                  <button class="btn btn-outline-primary btn-sm"
+                          (click)="editPatient(p)">Edit</button>
+                  <button class="btn btn-outline-danger btn-sm"
+                          (click)="deletePatient(p.id!)">Delete</button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="patients.length === 0">
+              <td colspan="6" class="text-center text-muted py-3">No patients found</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>

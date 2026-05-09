@@ -1,0 +1,132 @@
+<div class="page-header">
+  <h4 class="mb-0">🩺 Consultation Summary</h4>
+</div>
+
+<div *ngIf="successMsg" class="alert alert-success">{{ successMsg }}</div>
+<div *ngIf="errorMsg"   class="alert alert-danger">{{ errorMsg }}</div>
+
+<div class="row">
+
+  <!-- Consultation Form -->
+  <div class="col-md-5">
+    <div class="card p-3 mb-3">
+      <h6 class="mb-3 text-muted">New Consultation</h6>
+      <form #f="ngForm" (ngSubmit)="onSubmit(f)">
+
+        <div class="mb-2">
+          <label class="form-label">Appointment *</label>
+          <select name="appointmentId" [(ngModel)]="form.appointmentId"
+                  required class="form-select form-select-sm">
+            <option [value]="0">Select scheduled appointment</option>
+            <option *ngFor="let a of appointments" [value]="a.id">
+              {{ a.patientName }} — {{ a.doctorName }}
+              ({{ a.appointmentDateTime | date: 'dd MMM, hh:mm a' }})
+            </option>
+          </select>
+        </div>
+
+        <!-- Vitals -->
+        <div class="row mb-2">
+          <div class="col">
+            <label class="form-label">Blood Pressure</label>
+            <input name="bloodPressure" [(ngModel)]="form.bloodPressure"
+                   class="form-control form-control-sm" placeholder="e.g. 120/80">
+          </div>
+          <div class="col">
+            <label class="form-label">Heart Rate</label>
+            <input name="heartRate" [(ngModel)]="form.heartRate"
+                   class="form-control form-control-sm" placeholder="e.g. 72 bpm">
+          </div>
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label">Doctor Notes *</label>
+          <textarea name="doctorNotes" [(ngModel)]="form.doctorNotes"
+                    required rows="3"
+                    class="form-control form-control-sm"
+                    placeholder="Diagnosis, observations..."></textarea>
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label">Prescription</label>
+          <textarea name="prescription" [(ngModel)]="form.prescription"
+                    rows="2" class="form-control form-control-sm"
+                    placeholder="Medicines, dosage..."></textarea>
+        </div>
+
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox"
+                 name="isCompleted" [(ngModel)]="form.isCompleted" id="isCompleted">
+          <label class="form-check-label" for="isCompleted">
+            Mark consultation as complete
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-sm w-100"
+                [disabled]="f.invalid || form.appointmentId === 0">
+          Save Consultation
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Consultation History -->
+  <div class="col-md-7">
+    <div class="card p-3">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="mb-0 text-muted">Patient Consultation History</h6>
+        <div class="input-group" style="max-width: 260px;">
+          <select class="form-select form-select-sm"
+                  [(ngModel)]="selectedPatientId"
+                  (change)="loadHistory()">
+            <option [value]="0">Select patient</option>
+            <option *ngFor="let p of patients" [value]="p.id">{{ p.name }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div *ngFor="let c of consultations" class="border rounded p-2 mb-2">
+        <div class="d-flex justify-content-between">
+          <span class="fw-semibold">{{ c.doctorName }}</span>
+          <span class="badge" [class.bg-success]="c.isCompleted" [class.bg-warning]="!c.isCompleted">
+            {{ c.isCompleted ? 'Completed' : 'Pending' }}
+          </span>
+        </div>
+        <small class="text-muted">{{ c.appointmentDateTime | date: 'dd MMM yyyy, hh:mm a' }}</small>
+
+        <div class="row mt-1">
+          <div class="col-6">
+            <small><strong>BP:</strong> {{ c.bloodPressure || '—' }}</small>
+          </div>
+          <div class="col-6">
+            <small><strong>HR:</strong> {{ c.heartRate || '—' }}</small>
+          </div>
+        </div>
+
+        <p class="mb-1 mt-1"><small><strong>Notes:</strong> {{ c.doctorNotes }}</small></p>
+        <p class="mb-1"      *ngIf="c.prescription">
+          <small><strong>Rx:</strong> {{ c.prescription }}</small>
+        </p>
+
+        <div class="d-flex gap-2 mt-1">
+          <button *ngIf="!c.isCompleted"
+                  class="btn btn-success btn-sm"
+                  (click)="markComplete(c.id!)">
+            ✓ Mark Complete
+          </button>
+          <button class="btn btn-outline-secondary btn-sm"
+                  (click)="deleteConsultation(c.id!)">Delete</button>
+        </div>
+      </div>
+
+      <div *ngIf="consultations.length === 0 && selectedPatientId"
+           class="text-center text-muted py-3">
+        No consultations found for this patient
+      </div>
+      <div *ngIf="!selectedPatientId" class="text-center text-muted py-3">
+        Select a patient to view history
+      </div>
+    </div>
+  </div>
+
+</div>
